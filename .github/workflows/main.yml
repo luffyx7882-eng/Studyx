@@ -1,5 +1,4 @@
-
-name: Build StudyX APK
+name: Build Studyx APK
 
 on:
   workflow_dispatch:
@@ -27,7 +26,7 @@ jobs:
       - name: Extract Android project
         run: |
           mkdir source
-          unzip StudyX-GitHub-APK-Build.zip -d source
+          unzip Studyx-GitHub-APK-Build.zip -d source
 
       - name: Build APK
         run: gradle -p source --no-daemon assembleDebug
@@ -35,5 +34,5 @@ jobs:
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: StudyX-debug-APK
+          name: Studyx-debug-APK
           path: source/app/build/outputs/apk/debug/*.apk
