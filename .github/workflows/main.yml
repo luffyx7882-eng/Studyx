@@ -1,38 +1,24 @@
-name: Build Studyx APK
+steps:
+  - uses: actions/checkout@v4
 
-on:
-  workflow_dispatch:
-  push:
-    branches: [ main ]
+  - name: Set up JDK 17
+    uses: actions/setup-java@v4
+    with:
+      java-version: '17'
+      distribution: 'temurin'
 
-permissions:
-  contents: read
+  - name: Generate debug keystore for Studyx
+    run: |
+      mkdir -p source
+      keytool -genkeypair \
+        -keystore source/debug.keystore \
+        -storepass android \
+        -alias androiddebugkey \
+        -keypass android \
+        -keyalg RSA \
+        -keysize 2048 \
+        -validity 10000 \
+        -dname "CN=Android Debug,O=Studyx,C=US"
 
-jobs:
-  build:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-
-      - uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: '21'
-
-      - uses: gradle/actions/setup-gradle@v4
-        with:
-          gradle-version: '9.3.1'
-
-      - name: Extract Android project
-        run: |
-          mkdir source
-          unzip Studyx-GitHub-APK-Build.zip -d source
-
-      - name: Build APK
-        run: gradle -p source --no-daemon assembleDebug
-
-      - name: Upload APK
-        uses: actions/upload-artifact@v4
-        with:
-          name: Studyx-debug-APK
-          path: source/app/build/outputs/apk/debug/*.apk
+  - name: Build APK
+    run: ./gradlew assembleDebug # (or your existing build command)
